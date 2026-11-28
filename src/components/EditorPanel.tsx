@@ -477,6 +477,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
           <div>
             <textarea
               ref={textareaRef}
+              aria-label={lang === 'hi' ? 'Source content editor' : 'Source content editor'}
               value={content}
               onChange={(e) => onContentChange(e.target.value)}
               rows={10}
@@ -547,6 +548,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                     </label>
                     <input
                       type="text"
+                      aria-label="FAQ section heading"
                       value={faqConfig.heading}
                       onChange={(e) =>
                         onFaqConfigChange({ ...faqConfig, heading: e.target.value })
@@ -560,6 +562,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                       Format Style
                     </label>
                     <select
+                      aria-label="FAQ format style"
                       value={faqConfig.style}
                       onChange={(e) =>
                         onFaqConfigChange({
@@ -674,6 +677,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                       </div>
                       <input
                         type="text"
+                        aria-label={`FAQ ${idx + 1} question`}
                         value={item.question}
                         onChange={(e) =>
                           onFaqConfigChange({
@@ -691,6 +695,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                         className={`${inputCls} text-xs font-medium`}
                       />
                       <textarea
+                        aria-label={`FAQ ${idx + 1} answer`}
                         value={item.answer}
                         onChange={(e) =>
                           onFaqConfigChange({
@@ -769,10 +774,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  {lang === 'hi' ? 'Primary Airline / OTA Name *' : 'Primary Airline / OTA Name *'}
+                <label
+                  htmlFor="source-primary-name"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Primary Airline / OTA Name *
                 </label>
                 <input
+                  id="source-primary-name"
                   type="text"
                   value={sourceConfig.primaryName}
                   onChange={(e) => onSourceConfigChange({ ...sourceConfig, primaryName: e.target.value })}
@@ -781,10 +790,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  {lang === 'hi' ? 'Short / Brand Name (optional)' : 'Short / Brand Name (optional)'}
+                <label
+                  htmlFor="source-short-name"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Short / Brand Name (optional)
                 </label>
                 <input
+                  id="source-short-name"
                   type="text"
                   value={sourceConfig.shortName}
                   onChange={(e) => onSourceConfigChange({ ...sourceConfig, shortName: e.target.value })}
@@ -793,10 +806,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  {lang === 'hi' ? 'Source IATA Code (optional)' : 'Source IATA Code (optional)'}
+                <label
+                  htmlFor="source-iata-code"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Source IATA Code (optional)
                 </label>
                 <input
+                  id="source-iata-code"
                   type="text"
                   value={sourceConfig.iataCode}
                   onChange={(e) => onSourceConfigChange({ ...sourceConfig, iataCode: e.target.value })}
@@ -805,10 +822,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                  {lang === 'hi' ? 'Source Website / Domain (optional)' : 'Source Website / Domain (optional)'}
+                <label
+                  htmlFor="source-domain"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Source Website / Domain (optional)
                 </label>
                 <input
+                  id="source-domain"
                   type="text"
                   value={sourceConfig.domain}
                   onChange={(e) => onSourceConfigChange({ ...sourceConfig, domain: e.target.value })}
@@ -887,14 +908,16 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                     <div key={rule.id} className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
+                        aria-label="Find term"
                         value={rule.find}
                         onChange={(e) => updateExtraRule(rule.id, { find: e.target.value })}
                         placeholder="Find (e.g. 1-800-221-1212)"
                         className={`${baseInputCls} min-w-[130px] flex-1`}
                       />
-                      <span className="shrink-0 text-slate-400">→</span>
+                      <span className="shrink-0 text-slate-500" aria-hidden="true">→</span>
                       <input
                         type="text"
+                        aria-label="Replace term"
                         value={rule.replace}
                         onChange={(e) => updateExtraRule(rule.id, { replace: e.target.value })}
                         placeholder="Replace with (or {{iata}})"
@@ -1024,14 +1047,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs hover:border-amber-400 cursor-pointer dark:border-slate-700 dark:bg-slate-900"
                 >
                   <span>{d.emoji}</span>
-                  <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                     ×{d.count}
                   </span>
                 </button>
               ))}
             </div>
           ) : (
-            <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
               {lang === 'hi'
                 ? 'Abhi content me koi emoji nahi mila. Emoji Picker se quick insert kar sakte ho.'
                 : 'No emojis found in current text. Use the Emoji Picker to insert aviation & support icons.'}
@@ -1143,14 +1166,16 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
               <div key={pair.id} className="flex w-full min-w-0 items-center gap-2">
                 <input
                   type="text"
+                  aria-label="Source emoji"
                   value={pair.from}
                   onChange={(e) => updateEmojiPair(pair.id, 'from', e.target.value)}
                   placeholder="✈️"
                   className={`${baseInputCls} w-16 sm:w-20 shrink-0 text-center`}
                 />
-                <span className="shrink-0 text-slate-400">→</span>
+                <span className="shrink-0 text-slate-500" aria-hidden="true">→</span>
                 <input
                   type="text"
+                  aria-label="Target replacement emoji"
                   value={pair.to}
                   onFocus={() => setActivePairTargetId(pair.id)}
                   onChange={(e) => updateEmojiPair(pair.id, 'to', e.target.value)}
@@ -1161,7 +1186,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                   type="button"
                   onClick={() => removeEmojiPair(pair.id)}
                   aria-label="Remove emoji pair"
-                  className="shrink-0 rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:hover:bg-red-950/40"
+                  className="shrink-0 rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:text-slate-400 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -1182,7 +1207,10 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         {emojiConfig.mode === 'rotate' && (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+              <label
+                htmlFor="emoji-rotation-pool"
+                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+              >
                 {lang === 'hi'
                   ? 'Emoji Rotation Pool (Har airline version ko unique emoji combo milega)'
                   : 'Emoji Rotation Pool (Rotates deterministically per airline version)'}
@@ -1204,6 +1232,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
               </div>
             </div>
             <input
+              id="emoji-rotation-pool"
               type="text"
               value={emojiConfig.rotationPool}
               onChange={(e) =>
@@ -1219,12 +1248,16 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         {emojiConfig.mode === 'all' && (
           <div className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label
+                htmlFor="emoji-replace-all"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
                 {lang === 'hi'
                   ? 'Saare emoji is se replace karo (khali = sab remove)'
                   : 'Replace all emojis with (leave empty to remove all)'}
               </label>
               <input
+                id="emoji-replace-all"
                 type="text"
                 value={emojiConfig.replaceAllWith}
                 onChange={(e) =>

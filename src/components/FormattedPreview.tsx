@@ -150,7 +150,7 @@ export const FormattedPreview: React.FC<FormattedPreviewProps> = ({
         if (olMatch) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-2" style={{ textAlign: 'left' }}>
-              <span className="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
                 {olMatch[1]}
               </span>
               <span className="min-w-0 flex-1">

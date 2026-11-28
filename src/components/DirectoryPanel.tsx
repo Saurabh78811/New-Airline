@@ -296,6 +296,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
             <input
               type="text"
+              aria-label={lang === 'hi' ? 'Airline ya OTA naam' : 'Airline or OTA Name'}
               value={singleName}
               onChange={(e) => setSingleName(e.target.value)}
               placeholder={lang === 'hi' ? 'Airline ya OTA naam *' : 'Airline or OTA Name *'}
@@ -303,6 +304,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
             />
             <input
               type="text"
+              aria-label="Short brand name"
               value={singleShort}
               onChange={(e) => setSingleShort(e.target.value)}
               placeholder={lang === 'hi' ? 'Short (opt.)' : 'Short (opt.)'}
@@ -310,6 +312,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
             />
             <input
               type="text"
+              aria-label="IATA code"
               value={singleIata}
               onChange={(e) => setSingleIata(e.target.value)}
               placeholder="IATA"
@@ -320,6 +323,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
               type="text"
+              aria-label="Target website domain"
               value={singleDomain}
               onChange={(e) => setSingleDomain(e.target.value)}
               placeholder={lang === 'hi' ? 'Domain optional (e.g. emirates.com)' : 'Domain optional (e.g. emirates.com)'}
@@ -359,6 +363,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                 : 'Paste comma-separated names, one per line, or Name | Short | IATA | Domain:'}
             </p>
             <textarea
+              aria-label="Bulk paste airlines or OTAs"
               value={bulkInput}
               onChange={(e) => setBulkInput(e.target.value)}
               rows={4}
@@ -423,9 +428,10 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
           {airlines.length > 0 && (
             <div className="relative mt-2.5">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
               <input
                 type="text"
+                aria-label="Filter target airlines or OTAs"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
                 placeholder={lang === 'hi' ? 'Airline, code ya domain search karo...' : 'Filter by name, IATA code, or domain...'}
@@ -532,10 +538,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           {/* File Name + Paper + Orientation */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
             <div className="sm:col-span-5">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {lang === 'hi' ? 'Base File Name (opt.)' : 'Base File Name (opt.)'}
+              <label
+                htmlFor="pdf-base-filename"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Base File Name (opt.)
               </label>
               <input
+                id="pdf-base-filename"
                 type="text"
                 value={pdfConfig.fileName}
                 onChange={(e) => onPdfConfigChange({ ...pdfConfig, fileName: e.target.value })}
@@ -707,6 +717,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                 >
                   <input
                     type="color"
+                    aria-label="Pick custom accent color"
                     value={
                       /^#[0-9a-f]{6}$/i.test(pdfConfig.accentColor)
                         ? pdfConfig.accentColor
@@ -722,10 +733,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label
+                  htmlFor="pdf-body-ink"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
                   Body Ink
                 </label>
                 <select
+                  id="pdf-body-ink"
                   value={pdfConfig.bodyColor || '#1E293B'}
                   onChange={(e) => onPdfConfigChange({ ...pdfConfig, bodyColor: e.target.value })}
                   className={`${inputCls} mt-1 text-xs`}
@@ -737,10 +752,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                <label
+                  htmlFor="pdf-page-tint"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
                   {lang === 'hi' ? 'Page Paper' : 'Page Tint'}
                 </label>
                 <select
+                  id="pdf-page-tint"
                   value={pdfConfig.pageBgColor || '#FFFFFF'}
                   onChange={(e) => onPdfConfigChange({ ...pdfConfig, pageBgColor: e.target.value })}
                   className={`${inputCls} mt-1 text-xs`}
@@ -756,10 +775,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           {/* Optional Watermark & Custom Footer */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
-                {lang === 'hi' ? 'Custom Footer Text (opt.)' : 'Custom Footer Text (opt.)'}
+              <label
+                htmlFor="pdf-custom-footer"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Custom Footer Text (opt.)
               </label>
               <input
+                id="pdf-custom-footer"
                 type="text"
                 value={pdfConfig.customFooterText || ''}
                 onChange={(e) => onPdfConfigChange({ ...pdfConfig, customFooterText: e.target.value })}
@@ -768,10 +791,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+              <label
+                htmlFor="pdf-watermark-text"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
                 {lang === 'hi' ? 'Watermark Text (opt.)' : 'Diagonal Watermark (opt.)'}
               </label>
               <input
+                id="pdf-watermark-text"
                 type="text"
                 value={pdfConfig.watermarkText || ''}
                 onChange={(e) => onPdfConfigChange({ ...pdfConfig, watermarkText: e.target.value })}
@@ -841,6 +868,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               <input
                 ref={fileInputRef}
                 type="file"
+                aria-label="Upload optional PDF image"
                 accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 onChange={handleImageUpload}
                 className="hidden"
@@ -899,10 +927,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label
+                      htmlFor="pdf-image-placement"
+                      className="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                    >
                       Placement
                     </label>
                     <select
+                      id="pdf-image-placement"
                       value={pdfConfig.image.position}
                       onChange={(e) =>
                         onPdfConfigChange({
@@ -920,10 +952,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label
+                      htmlFor="pdf-image-width"
+                      className="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                    >
                       Width
                     </label>
                     <select
+                      id="pdf-image-width"
                       value={pdfConfig.image.widthPercent}
                       onChange={(e) =>
                         onPdfConfigChange({
@@ -944,10 +980,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    <label
+                      htmlFor="pdf-image-align"
+                      className="block text-[11px] font-medium text-slate-600 dark:text-slate-400"
+                    >
                       Align
                     </label>
                     <select
+                      id="pdf-image-align"
                       value={pdfConfig.image.align}
                       onChange={(e) =>
                         onPdfConfigChange({
@@ -969,6 +1009,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
 
                 <input
                   type="text"
+                  aria-label="Optional image caption"
                   value={pdfConfig.image.caption}
                   onChange={(e) =>
                     onPdfConfigChange({

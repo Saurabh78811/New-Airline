@@ -14,14 +14,6 @@ import {
 } from 'lucide-react';
 import { AppLanguage, GeneratedVersion, PdfConfig } from '../types';
 import { FormattedPreview } from './FormattedPreview';
-import {
-  downloadAllPdfsAsZip,
-  downloadCombinedPdf,
-  downloadCsvExport,
-  downloadJsonExport,
-  downloadMarkdownZip,
-  downloadSinglePdf,
-} from '../utils/pdfGenerator';
 import { stripMarkdownToPlain } from '../utils/replacer';
 
 interface ResultsPanelProps {
@@ -167,6 +159,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     setBusyMode('combined');
     setProgressPct(0);
     try {
+      const { downloadCombinedPdf } = await import('../utils/pdfGenerator');
       await downloadCombinedPdf(exportTargets, pdfConfig, setProgressPct);
       onNotify(lang === 'hi' ? 'Combined PDF download ho gayi' : 'Combined PDF downloaded');
     } catch {
@@ -181,6 +174,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     setBusyMode('zip');
     setProgressPct(0);
     try {
+      const { downloadAllPdfsAsZip } = await import('../utils/pdfGenerator');
       await downloadAllPdfsAsZip(exportTargets, pdfConfig, setProgressPct);
       onNotify(
         lang === 'hi'
@@ -192,6 +186,42 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     } finally {
       setBusyMode('');
       setProgressPct(0);
+    }
+  };
+
+  const handleCsvExport = async () => {
+    try {
+      const { downloadCsvExport } = await import('../utils/pdfGenerator');
+      downloadCsvExport(exportTargets, pdfConfig.fileName);
+    } catch {
+      onNotify(lang === 'hi' ? 'CSV export fail hua' : 'CSV export failed');
+    }
+  };
+
+  const handleJsonExport = async () => {
+    try {
+      const { downloadJsonExport } = await import('../utils/pdfGenerator');
+      downloadJsonExport(exportTargets, pdfConfig.fileName);
+    } catch {
+      onNotify(lang === 'hi' ? 'JSON export fail hua' : 'JSON export failed');
+    }
+  };
+
+  const handleMarkdownZipExport = async () => {
+    try {
+      const { downloadMarkdownZip } = await import('../utils/pdfGenerator');
+      await downloadMarkdownZip(exportTargets, pdfConfig.fileName);
+    } catch {
+      onNotify(lang === 'hi' ? 'Markdown ZIP export fail hua' : 'Markdown ZIP export failed');
+    }
+  };
+
+  const handleSinglePdfDownload = async (v: GeneratedVersion, idx: number) => {
+    try {
+      const { downloadSinglePdf } = await import('../utils/pdfGenerator');
+      downloadSinglePdf(v, idx, pdfConfig);
+    } catch {
+      onNotify(lang === 'hi' ? 'PDF download fail hua' : 'PDF download failed');
     }
   };
 
@@ -341,7 +371,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             <span className="mr-1 text-slate-400">Export:</span>
             <button
               type="button"
-              onClick={() => downloadCsvExport(exportTargets, pdfConfig.fileName)}
+              onClick={handleCsvExport}
               className="inline-flex items-center gap-1 rounded border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/10 cursor-pointer"
             >
               <FileSpreadsheet className="h-3 w-3" />
@@ -349,7 +379,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => downloadJsonExport(exportTargets, pdfConfig.fileName)}
+              onClick={handleJsonExport}
               className="inline-flex items-center gap-1 rounded border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/10 cursor-pointer"
             >
               <Download className="h-3 w-3" />
@@ -357,7 +387,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => downloadMarkdownZip(exportTargets, pdfConfig.fileName)}
+              onClick={handleMarkdownZipExport}
               className="inline-flex items-center gap-1 rounded border border-white/15 px-2 py-1 text-slate-200 hover:bg-white/10 cursor-pointer"
             >
               <FileArchive className="h-3 w-3" />
@@ -475,7 +505,7 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => downloadSinglePdf(v, idx, pdfConfig)}
+                    onClick={() => handleSinglePdfDownload(v, idx)}
                     className="rounded-lg bg-[#0B2545] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#133868] cursor-pointer dark:bg-amber-400 dark:text-[#0B2545]"
                   >
                     PDF

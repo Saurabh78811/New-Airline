@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Eye, Globe, Moon, RotateCcw, Sparkles, Sun } from 'lucide-react';
 import {
   AirlineEntry,
@@ -28,9 +28,14 @@ import {
 import { Header } from './components/Header';
 import { EditorPanel } from './components/EditorPanel';
 import { DirectoryPanel } from './components/DirectoryPanel';
-import { TemplatesPanel } from './components/TemplatesPanel';
-import { ResultsPanel } from './components/ResultsPanel';
 import { FormattedPreview } from './components/FormattedPreview';
+
+const TemplatesPanel = lazy(() =>
+  import('./components/TemplatesPanel').then((m) => ({ default: m.TemplatesPanel }))
+);
+const ResultsPanel = lazy(() =>
+  import('./components/ResultsPanel').then((m) => ({ default: m.ResultsPanel }))
+);
 
 const DRAFT_STORAGE_KEY = 'acr_pro_draft_v1';
 const PRESETS_STORAGE_KEY = 'acr_pro_presets_v1';
@@ -724,26 +729,42 @@ export default function App() {
         )}
 
         {activeView === 'templates' && (
-          <TemplatesPanel
-            lang={lang}
-            savedPresets={savedPresets}
-            onLoadStarter={handleLoadStarterTemplate}
-            onSaveCurrentPreset={handleSaveCurrentPreset}
-            onLoadSavedPreset={handleLoadSavedPreset}
-            onDeleteSavedPreset={handleDeleteSavedPreset}
-          />
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                Loading templates...
+              </div>
+            }
+          >
+            <TemplatesPanel
+              lang={lang}
+              savedPresets={savedPresets}
+              onLoadStarter={handleLoadStarterTemplate}
+              onSaveCurrentPreset={handleSaveCurrentPreset}
+              onLoadSavedPreset={handleLoadSavedPreset}
+              onDeleteSavedPreset={handleDeleteSavedPreset}
+            />
+          </Suspense>
         )}
 
         {activeView === 'results' && (
-          <ResultsPanel
-            lang={lang}
-            versions={results}
-            pdfConfig={pdfConfig}
-            onUpdateVersion={handleUpdateVersion}
-            onNotify={notify}
-            onGoToSetup={() => setActiveView('workspace')}
-            labels={copy}
-          />
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                Loading results...
+              </div>
+            }
+          >
+            <ResultsPanel
+              lang={lang}
+              versions={results}
+              pdfConfig={pdfConfig}
+              onUpdateVersion={handleUpdateVersion}
+              onNotify={notify}
+              onGoToSetup={() => setActiveView('workspace')}
+              labels={copy}
+            />
+          </Suspense>
         )}
       </main>
 
