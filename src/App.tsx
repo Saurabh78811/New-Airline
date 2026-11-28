@@ -13,7 +13,7 @@ import {
   SourceMatchConfig,
 } from './types';
 import {
-  POPULAR_AIRLINES,
+  INITIAL_AIRLINES,
   STARTER_TEMPLATES,
   StarterContentTemplate,
   UI_COPY,
@@ -109,7 +109,7 @@ export default function App() {
   const [pdfConfig, setPdfConfig] = useState<PdfConfig>(DEFAULT_PDF);
   const [faqConfig, setFaqConfig] = useState<FaqConfig>(DEFAULT_FAQ);
   const [airlines, setAirlines] = useState<AirlineEntry[]>(() =>
-    POPULAR_AIRLINES.slice(0, 5).map((a) => ({ ...a, selected: true }))
+    INITIAL_AIRLINES.map((a) => ({ ...a, selected: true }))
   );
 
   const [savedPresets, setSavedPresets] = useState<SavedWorkspacePreset[]>([]);
@@ -469,7 +469,7 @@ export default function App() {
             <h1 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-white">
               Multi-Airline Content &amp; Batch PDF Studio
             </h1>
-            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
               {copy.heroSubtitle}
             </p>
           </div>
@@ -768,7 +768,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+      <footer className="border-t border-slate-200 bg-white py-5 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           <p>Airlines Content Replacer Pro · Local-first batch content &amp; PDF workspace</p>
           <p>Drafts auto-saved in browser · Zero server uploads</p>

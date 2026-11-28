@@ -12,7 +12,6 @@ import {
   PdfOrientation,
   PdfTemplate,
 } from '../types';
-import { POPULAR_AIRLINES, POPULAR_OTAS } from '../data/presets';
 
 interface DirectoryPanelProps {
   lang: AppLanguage;
@@ -34,7 +33,7 @@ interface DirectoryPanelProps {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B2545] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400';
+  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0B2545] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-amber-400';
 
 const ACCENT_SWATCHES = [
   ['#0B2545', 'Navy'],
@@ -153,7 +152,9 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     onAirlinesChange(merged);
   };
 
-  const handleLoadPresets = (presetList: Omit<AirlineEntry, 'selected'>[]) => {
+  const handleLoadPresets = async (kind: 'airlines' | 'otas') => {
+    const mod = await import('../data/catalog');
+    const presetList = kind === 'airlines' ? mod.POPULAR_AIRLINES : mod.POPULAR_OTAS;
     appendUniqueEntries(presetList.map((p) => ({ ...p, selected: true })));
   };
 
@@ -276,14 +277,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => handleLoadPresets(POPULAR_AIRLINES)}
+              onClick={() => void handleLoadPresets('airlines')}
               className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {loadAirlinesLabel}
             </button>
             <button
               type="button"
-              onClick={() => handleLoadPresets(POPULAR_OTAS)}
+              onClick={() => void handleLoadPresets('otas')}
               className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {loadOtasLabel}
@@ -857,7 +858,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
                     {lang === 'hi' ? 'Optional Image / Logo / Banner' : 'Optional Image / Logo / Banner'}
                   </span>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300">
                     {lang === 'hi'
                       ? 'Agar chaho toh PDF aur Preview me ek image add kar sakte ho'
                       : 'Optional graphic embedded into PDFs and preview cards'}
@@ -919,7 +920,7 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
                     <p className="truncate text-xs font-medium text-slate-800 dark:text-slate-200">
                       {pdfConfig.image.fileName}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
                       {lang === 'hi' ? 'Position, size aur caption niche set karo' : 'Configure placement, width, and caption below'}
                     </p>
                   </div>

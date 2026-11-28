@@ -36,7 +36,7 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
         <h2 className="text-base font-semibold text-slate-900 dark:text-white">
           {lang === 'hi' ? 'Apna Current Setup Preset Save Karo' : 'Save Current Setup as Preset'}
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           {lang === 'hi'
             ? 'Content, source rules, emoji settings aur PDF styling browser me save ho jaayenge.'
             : 'Saves your current content, source rules, emoji config, and PDF styling locally in your browser.'}
@@ -45,10 +45,11 @@ export const TemplatesPanel: React.FC<TemplatesPanelProps> = ({
         <form onSubmit={handleSave} className="mt-4 flex flex-wrap gap-2.5">
           <input
             type="text"
+            aria-label={lang === 'hi' ? 'Preset ka naam' : 'Preset name'}
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
             placeholder={lang === 'hi' ? 'Preset ka naam (e.g. Baggage Policy Template)' : 'Preset name (e.g. Baggage Policy Template)'}
-            className="min-w-[240px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B2545] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            className="min-w-[240px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-[#0B2545] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
           <button
             type="submit"

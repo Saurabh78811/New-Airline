@@ -9,25 +9,59 @@
     <meta property="og:description" content="Replace airline and OTA names, IATA codes, domains, and spintax variations across bulk content with live diff preview, Rich Text copy, and batch PDF/ZIP export." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" as="image" href="/assets/aistudio/header-logo.webp" type="image/webp" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="min-h-screen bg-slate-50 text-slate-900">
+        <header class="border-b border-slate-200 bg-white">
+          <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-6 sm:px-6 sm:py-3.5">
+            <a href="#top" class="flex min-w-0 items-center gap-2 sm:gap-2.5 text-sm sm:text-base font-bold tracking-tight text-[#0B2545]">
+              <span class="flex h-11 w-11 sm:h-14 sm:w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-950 ring-1 ring-slate-200">
+                <img src="/assets/aistudio/header-logo.webp" alt="Saurabh Verma Logo" width="56" height="56" decoding="async" class="h-full w-full scale-[1.08] rounded-full object-cover" />
+              </span>
+              <span class="flex min-w-0 flex-col leading-tight">
+                <span class="truncate">Airlines Content Replacer</span>
+                <span class="truncate text-[11px] font-medium text-slate-600">
+                  Made By <span class="bg-gradient-to-r from-sky-700 via-fuchsia-700 to-cyan-700 bg-clip-text font-bold tracking-wide text-transparent">Saurabh Verma</span>
+                </span>
+              </span>
+            </a>
+            <div class="flex items-center shrink-0">
+              <span class="whitespace-nowrap shrink-0 rounded-lg bg-[#0B2545] px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-white">
+                Versions Banao
+              </span>
+            </div>
+          </div>
+        </header>
+        <div class="border-b border-slate-200 bg-white/80">
+          <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+            <div class="max-w-2xl">
+              <h1 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
+                Multi-Airline Content &amp; Batch PDF Studio
+              </h1>
+              <p class="mt-0.5 text-sm text-slate-600">
+                Airline naam, IATA code, domain aur spintax variations ek click me replace karo — live diff preview aur batch PDF/ZIP ke saath.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('load', function () {
+        var loadFonts = function () {
+          var l = document.createElement('link');
+          l.rel = 'stylesheet';
+          l.href = 'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=optional';
+          document.head.appendChild(l);
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(loadFonts, { timeout: 3000 });
+        } else {
+          setTimeout(loadFonts, 1500);
+        }
+      });
+    </script>
   </body>
 </html>
-

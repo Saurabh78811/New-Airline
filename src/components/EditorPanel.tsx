@@ -1047,14 +1047,14 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                   className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs hover:border-amber-400 cursor-pointer dark:border-slate-700 dark:bg-slate-900"
                 >
                   <span>{d.emoji}</span>
-                  <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                  <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                     ×{d.count}
                   </span>
                 </button>
               ))}
             </div>
           ) : (
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
               {lang === 'hi'
                 ? 'Abhi content me koi emoji nahi mila. Emoji Picker se quick insert kar sakte ho.'
                 : 'No emojis found in current text. Use the Emoji Picker to insert aviation & support icons.'}
@@ -1088,7 +1088,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {AVIATION_EMOJI_GROUPS.map((grp) => (
                 <div key={grp.label} className="flex items-center gap-2">
-                  <span className="w-14 shrink-0 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <span className="w-14 shrink-0 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     {grp.label}
                   </span>
                   <div className="flex flex-wrap gap-1">
@@ -1157,7 +1157,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
         {/* Mode 1: Remap Specific Pairs (supports pipe variations!) */}
         {emojiConfig.mode === 'pairs' && (
           <div className="mt-4 space-y-2.5">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-300">
               {lang === 'hi'
                 ? 'Tip: Target me pipe (🛫|🛩️|✈️) likhne par har airline version ko alag random emoji milega; khali chhodne par delete hoga.'
                 : 'Tip: Use pipe alternatives (🛫|🛩️|✈️) to vary emojis per airline; leave target blank to remove.'}

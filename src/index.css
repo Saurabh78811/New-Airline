@@ -34,19 +34,16 @@
   }
 }
 
-@keyframes gradient-shimmer {
-  0% {
-    background-position: 0% 50%;
+@keyframes composited-shimmer {
+  0%, 100% {
+    opacity: 0;
   }
   50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+    opacity: 1;
   }
 }
 
 .animate-gradient-shimmer {
-  background-size: 220% 220%;
-  animation: gradient-shimmer 3s ease-in-out infinite;
+  animation: composited-shimmer 2.8s ease-in-out infinite;
+  will-change: opacity;
 }

@@ -40,16 +40,23 @@ export const Header: React.FC<HeaderProps> = ({
               width={56}
               height={56}
               decoding="async"
-              fetchPriority="high"
               className="h-full w-full scale-[1.08] rounded-full object-cover"
             />
           </span>
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate">{brand}</span>
-            <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-400">
+            <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
               Made By{' '}
-              <span className="animate-gradient-shimmer bg-gradient-to-r from-sky-600 via-fuchsia-600 to-cyan-600 bg-clip-text font-bold tracking-wide text-transparent drop-shadow-[0_0_8px_rgba(56,189,248,0.4)] dark:from-cyan-300 dark:via-fuchsia-400 dark:to-sky-300 dark:drop-shadow-[0_0_10px_rgba(192,132,252,0.55)]">
-                Saurabh Verma
+              <span className="relative inline-block font-bold tracking-wide">
+                <span className="bg-gradient-to-r from-sky-700 via-fuchsia-700 to-cyan-700 bg-clip-text text-transparent dark:from-cyan-300 dark:via-fuchsia-400 dark:to-sky-300">
+                  Saurabh Verma
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="animate-gradient-shimmer pointer-events-none absolute inset-0 select-none bg-gradient-to-r from-cyan-500 via-pink-500 to-amber-500 bg-clip-text text-transparent dark:from-amber-300 dark:via-pink-400 dark:to-cyan-300"
+                >
+                  Saurabh Verma
+                </span>
               </span>
             </span>
           </span>
