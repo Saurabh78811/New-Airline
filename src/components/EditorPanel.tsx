@@ -81,8 +81,10 @@ const ROTATION_PRESETS: Array<{ label: string; pool: string }> = [
   { label: 'Checkmarks', pool: '✅ ✔️ ⭐ 💡 📌' },
 ];
 
-const inputCls =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B2545] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400 dark:focus:ring-amber-400/20';
+const baseInputCls =
+  'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B2545] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-amber-400 dark:focus:ring-amber-400/20';
+
+const inputCls = `w-full ${baseInputCls}`;
 
 const toolBtnCls =
   'rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
@@ -888,17 +890,17 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                         value={rule.find}
                         onChange={(e) => updateExtraRule(rule.id, { find: e.target.value })}
                         placeholder="Find (e.g. 1-800-221-1212)"
-                        className={`${inputCls} min-w-[140px] flex-1`}
+                        className={`${baseInputCls} min-w-[130px] flex-1`}
                       />
-                      <span className="text-slate-400">→</span>
+                      <span className="shrink-0 text-slate-400">→</span>
                       <input
                         type="text"
                         value={rule.replace}
                         onChange={(e) => updateExtraRule(rule.id, { replace: e.target.value })}
                         placeholder="Replace with (or {{iata}})"
-                        className={`${inputCls} min-w-[140px] flex-1`}
+                        className={`${baseInputCls} min-w-[130px] flex-1`}
                       />
-                      <label className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                      <label className="flex shrink-0 items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                         <input
                           type="checkbox"
                           checked={rule.wholeWord}
@@ -911,7 +913,7 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                         type="button"
                         onClick={() => removeExtraRule(rule.id)}
                         aria-label="Remove rule"
-                        className="rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                        className="shrink-0 rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:hover:bg-red-950/40 dark:hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1138,28 +1140,28 @@ export const EditorPanel: React.FC<EditorPanelProps> = ({
                 : 'Tip: Use pipe alternatives (🛫|🛩️|✈️) to vary emojis per airline; leave target blank to remove.'}
             </p>
             {emojiConfig.pairs.map((pair) => (
-              <div key={pair.id} className="flex items-center gap-2">
+              <div key={pair.id} className="flex w-full min-w-0 items-center gap-2">
                 <input
                   type="text"
                   value={pair.from}
                   onChange={(e) => updateEmojiPair(pair.id, 'from', e.target.value)}
                   placeholder="✈️"
-                  className={`${inputCls} w-20 shrink-0 text-center`}
+                  className={`${baseInputCls} w-16 sm:w-20 shrink-0 text-center`}
                 />
-                <span className="text-slate-400">→</span>
+                <span className="shrink-0 text-slate-400">→</span>
                 <input
                   type="text"
                   value={pair.to}
                   onFocus={() => setActivePairTargetId(pair.id)}
                   onChange={(e) => updateEmojiPair(pair.id, 'to', e.target.value)}
                   placeholder={lang === 'hi' ? 'Naya emoji ya 🛫|🛩️ (khali = hatao)' : 'New emoji or 🛫|🛩️ (blank = remove)'}
-                  className={`${inputCls} flex-1`}
+                  className={`${baseInputCls} min-w-0 flex-1`}
                 />
                 <button
                   type="button"
                   onClick={() => removeEmojiPair(pair.id)}
                   aria-label="Remove emoji pair"
-                  className="rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:hover:bg-red-950/40"
+                  className="shrink-0 rounded-md p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

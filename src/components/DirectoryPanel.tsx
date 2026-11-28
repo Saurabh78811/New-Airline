@@ -161,6 +161,19 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     if (e) e.preventDefault();
     const clean = singleName.trim();
     if (!clean) return;
+    const existingIdx = airlines.findIndex(
+      (a) => a.name.toLowerCase() === clean.toLowerCase()
+    );
+    if (existingIdx !== -1) {
+      onAirlinesChange(
+        airlines.map((a, i) => (i === existingIdx ? { ...a, selected: true } : a))
+      );
+      setSingleName('');
+      setSingleShort('');
+      setSingleIata('');
+      setSingleDomain('');
+      return;
+    }
     const guessedShort = singleShort.trim() || clean.split(/\s+/)[0];
     const guessedDomain =
       singleDomain.trim() || `${clean.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`;
@@ -286,14 +299,14 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               value={singleName}
               onChange={(e) => setSingleName(e.target.value)}
               placeholder={lang === 'hi' ? 'Airline ya OTA naam *' : 'Airline or OTA Name *'}
-              className={`${inputCls} sm:col-span-5`}
+              className={`${inputCls} sm:col-span-6`}
             />
             <input
               type="text"
               value={singleShort}
               onChange={(e) => setSingleShort(e.target.value)}
               placeholder={lang === 'hi' ? 'Short (opt.)' : 'Short (opt.)'}
-              className={`${inputCls} sm:col-span-3`}
+              className={`${inputCls} sm:col-span-4`}
             />
             <input
               type="text"
@@ -303,23 +316,25 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
               maxLength={4}
               className={`${inputCls} font-mono uppercase sm:col-span-2`}
             />
-            <button
-              type="submit"
-              disabled={!singleName.trim()}
-              className="inline-flex items-center justify-center gap-1 rounded-lg bg-amber-400 px-3 py-2 text-sm font-semibold text-[#0B2545] hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer sm:col-span-2"
-            >
-              <Plus className="h-4 w-4" />
-              {addSingleLabel}
-            </button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
               type="text"
               value={singleDomain}
               onChange={(e) => setSingleDomain(e.target.value)}
               placeholder={lang === 'hi' ? 'Domain optional (e.g. emirates.com)' : 'Domain optional (e.g. emirates.com)'}
-              className={`${inputCls} font-mono max-w-xs text-xs`}
+              className={`${inputCls} font-mono text-xs sm:flex-1`}
             />
+            <button
+              type="submit"
+              disabled={!singleName.trim()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-[#0B2545] transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{addSingleLabel}</span>
+            </button>
+          </div>
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => setShowBulk((v) => !v)}
