@@ -1,5 +1,4 @@
 import React from 'react';
-import { Send } from 'lucide-react';
 
 interface HeaderProps {
   brand: string;
@@ -34,13 +33,20 @@ export const Header: React.FC<HeaderProps> = ({
           }}
           className="flex items-center gap-2.5 text-base font-bold tracking-tight text-[#0B2545] whitespace-nowrap shrink-0 dark:text-white"
         >
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#0B2545] text-amber-400 dark:bg-amber-400 dark:text-[#0B2545]">
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-950 ring-1 ring-slate-200 dark:ring-slate-700">
+            <img
+              src="/assets/aistudio/Neon_Saurabh_Verma_Developer_Badge_3d0bf804.png"
+              alt="Saurabh Verma Logo"
+              className="h-full w-full scale-[1.08] rounded-full object-cover"
+            />
           </span>
           <span className="flex flex-col leading-tight">
             <span>{brand}</span>
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Made By Saurabh Verma
+              Made By{' '}
+              <span className="animate-gradient-shimmer bg-gradient-to-r from-sky-500 via-fuchsia-500 to-cyan-400 bg-clip-text font-bold tracking-wide text-transparent drop-shadow-[0_0_8px_rgba(56,189,248,0.45)] dark:from-cyan-300 dark:via-fuchsia-400 dark:to-sky-300 dark:drop-shadow-[0_0_10px_rgba(192,132,252,0.55)]">
+                Saurabh Verma
+              </span>
             </span>
           </span>
         </a>
