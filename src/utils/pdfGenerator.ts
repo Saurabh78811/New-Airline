@@ -11,24 +11,28 @@ const NATIVE_TEXT_REGEX =
 
 const emojiDataUrlCache = new Map<string, string>();
 
-function getEmojiPng(grapheme: string): string {
+function getEmojiPng(grapheme: string): string | null {
   if (emojiDataUrlCache.has(grapheme)) {
-    return emojiDataUrlCache.get(grapheme)!;
+    return emojiDataUrlCache.get(grapheme) || null;
   }
-  const canvas = document.createElement('canvas');
-  canvas.width = 96;
-  canvas.height = 96;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 96;
+    canvas.height = 96;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
     ctx.font = `72px ${EMOJI_FONT_STACK}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#0f172a';
     ctx.fillText(grapheme, 48, 52);
+    const url = canvas.toDataURL('image/png');
+    if (!url || !url.startsWith('data:image/png')) return null;
+    emojiDataUrlCache.set(grapheme, url);
+    return url;
+  } catch {
+    return null;
   }
-  const url = canvas.toDataURL('image/png');
-  emojiDataUrlCache.set(grapheme, url);
-  return url;
 }
 
 function getEmojiKey(grapheme: string): string {
@@ -533,16 +537,23 @@ function renderVersionToPdf(
 
         for (const piece of line.pcs) {
           if (piece.img) {
-            doc.addImage(
-              getEmojiPng(piece.s),
-              'PNG',
-              x,
-              baselineY - glyphSize * 0.82,
-              glyphSize,
-              glyphSize,
-              getEmojiKey(piece.s),
-              'FAST'
-            );
+            const emojiUrl = getEmojiPng(piece.s);
+            if (emojiUrl) {
+              try {
+                doc.addImage(
+                  emojiUrl,
+                  'PNG',
+                  x,
+                  baselineY - glyphSize * 0.82,
+                  glyphSize,
+                  glyphSize,
+                  getEmojiKey(piece.s),
+                  'FAST'
+                );
+              } catch {
+                // Skip glyph image if jsPDF rejects image payload
+              }
+            }
           } else if (!piece.gap) {
             setDocFont(doc, font, Boolean(piece.b), Boolean(piece.it));
             doc.setFontSize(fontSize);
@@ -696,6 +707,12 @@ function createBasePdf(pdfConfig: PdfConfig, title: string, subject: string, key
   return doc;
 }
 
+function toPdfBlob(doc: jsPDF): Blob {
+  const raw = doc.output('blob');
+  if (raw instanceof Blob && raw.type === 'application/pdf') return raw;
+  return new Blob([raw], { type: 'application/pdf' });
+}
+
 export function buildSinglePdfBlob(version: GeneratedVersion, pdfConfig: PdfConfig): Blob {
   const doc = createBasePdf(
     pdfConfig,
@@ -705,15 +722,16 @@ export function buildSinglePdfBlob(version: GeneratedVersion, pdfConfig: PdfConf
   );
   renderVersionToPdf(doc, version, pdfConfig);
   addPageNumbersFooter(doc, pdfConfig);
-  return doc.output('blob');
+  return toPdfBlob(doc);
 }
 
 export function downloadSinglePdf(version: GeneratedVersion, index: number, pdfConfig: PdfConfig) {
   const blob = buildSinglePdfBlob(version, pdfConfig);
   const base = (sanitizeFileName(pdfConfig.fileName) || 'airlines-content').replace(/[-\s]+$/, '');
-  const slug = sanitizeFileName(version.airline.shortName || version.airline.name)
+  const rawSlug = sanitizeFileName(version.airline.shortName || version.airline.name)
     .toLowerCase()
     .replace(/\s+/g, '-');
+  const slug = rawSlug || `carrier-${index + 1}`;
   triggerDownload(blob, `${base}-${index + 1}-${slug}.pdf`);
 }
 
@@ -736,11 +754,12 @@ export async function downloadCombinedPdf(
     doc.addPage();
   }
 
+  const shouldYield = versions.length > 25;
   for (let i = 0; i < versions.length; i++) {
     if (i > 0) doc.addPage();
     renderVersionToPdf(doc, versions[i], pdfConfig, tocEntries);
     if (onProgress) onProgress(Math.round(((i + 1) / versions.length) * 100));
-    if (i % 4 === 3) {
+    if (shouldYield && i % 10 === 9) {
       await new Promise((r) => setTimeout(r, 0));
     }
   }
@@ -803,7 +822,7 @@ export async function downloadCombinedPdf(
 
   addPageNumbersFooter(doc, pdfConfig);
   const fileName = sanitizeFileName(pdfConfig.fileName) || 'airlines-content-combined';
-  doc.save(`${fileName}.pdf`);
+  triggerDownload(toPdfBlob(doc), `${fileName}.pdf`);
 }
 
 export async function downloadAllPdfsAsZip(
@@ -815,20 +834,22 @@ export async function downloadAllPdfsAsZip(
   const zip = new JSZip();
   const base = (sanitizeFileName(pdfConfig.fileName) || 'airlines-content').replace(/[-\s]+$/, '');
 
+  const shouldYield = versions.length > 25;
   for (let i = 0; i < versions.length; i++) {
     const v = versions[i];
     const blob = buildSinglePdfBlob(v, pdfConfig);
-    const slug = sanitizeFileName(v.airline.shortName || v.airline.name)
+    const rawSlug = sanitizeFileName(v.airline.shortName || v.airline.name)
       .toLowerCase()
       .replace(/\s+/g, '-');
+    const slug = rawSlug || `carrier-${i + 1}`;
     zip.file(`${base}-${i + 1}-${slug}.pdf`, blob);
     if (onProgress) onProgress(Math.round(((i + 1) / versions.length) * 85));
-    if (i % 3 === 2) {
+    if (shouldYield && i % 10 === 9) {
       await new Promise((r) => setTimeout(r, 0));
     }
   }
 
-  const zipBlob = await zip.generateAsync({ type: 'blob' });
+  const zipBlob = await zip.generateAsync({ type: 'blob', mimeType: 'application/zip' });
   if (onProgress) onProgress(100);
   triggerDownload(zipBlob, `${base}-pdfs.zip`);
 }
@@ -921,12 +942,23 @@ export function downloadJsonExport(versions: GeneratedVersion[], baseName: strin
 }
 
 function triggerDownload(blob: Blob, filename: string) {
+  const nav = navigator as Navigator & { msSaveOrOpenBlob?: (b: Blob, n: string) => boolean };
+  if (typeof nav.msSaveOrOpenBlob === 'function') {
+    nav.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.rel = 'noopener noreferrer';
+  a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => {
+    if (a.parentNode) {
+      a.parentNode.removeChild(a);
+    }
+    URL.revokeObjectURL(url);
+  }, 60_000);
 }

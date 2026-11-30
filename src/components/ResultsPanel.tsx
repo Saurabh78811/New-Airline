@@ -15,6 +15,14 @@ import {
 import { AppLanguage, GeneratedVersion, PdfConfig } from '../types';
 import { FormattedPreview } from './FormattedPreview';
 import { stripMarkdownToPlain } from '../utils/replacer';
+import {
+  downloadAllPdfsAsZip,
+  downloadCombinedPdf,
+  downloadCsvExport,
+  downloadJsonExport,
+  downloadMarkdownZip,
+  downloadSinglePdf,
+} from '../utils/pdfGenerator';
 
 interface ResultsPanelProps {
   lang: AppLanguage;
@@ -159,10 +167,10 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     setBusyMode('combined');
     setProgressPct(0);
     try {
-      const { downloadCombinedPdf } = await import('../utils/pdfGenerator');
       await downloadCombinedPdf(exportTargets, pdfConfig, setProgressPct);
       onNotify(lang === 'hi' ? 'Combined PDF download ho gayi' : 'Combined PDF downloaded');
-    } catch {
+    } catch (err) {
+      console.error('Combined PDF error:', err);
       onNotify(lang === 'hi' ? 'PDF export fail hua, dobara try karo' : 'PDF export failed');
     } finally {
       setBusyMode('');
@@ -174,14 +182,14 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     setBusyMode('zip');
     setProgressPct(0);
     try {
-      const { downloadAllPdfsAsZip } = await import('../utils/pdfGenerator');
       await downloadAllPdfsAsZip(exportTargets, pdfConfig, setProgressPct);
       onNotify(
         lang === 'hi'
           ? `${exportTargets.length} PDFs ki ZIP file download ho gayi`
           : `Downloaded ZIP with ${exportTargets.length} PDFs`
       );
-    } catch {
+    } catch (err) {
+      console.error('ZIP PDF error:', err);
       onNotify(lang === 'hi' ? 'ZIP export fail hua, dobara try karo' : 'ZIP export failed');
     } finally {
       setBusyMode('');
@@ -189,38 +197,41 @@ export const ResultsPanel: React.FC<ResultsPanelProps> = ({
     }
   };
 
-  const handleCsvExport = async () => {
+  const handleCsvExport = () => {
     try {
-      const { downloadCsvExport } = await import('../utils/pdfGenerator');
       downloadCsvExport(exportTargets, pdfConfig.fileName);
-    } catch {
+    } catch (err) {
+      console.error('CSV export error:', err);
       onNotify(lang === 'hi' ? 'CSV export fail hua' : 'CSV export failed');
     }
   };
 
-  const handleJsonExport = async () => {
+  const handleJsonExport = () => {
     try {
-      const { downloadJsonExport } = await import('../utils/pdfGenerator');
       downloadJsonExport(exportTargets, pdfConfig.fileName);
-    } catch {
+    } catch (err) {
+      console.error('JSON export error:', err);
       onNotify(lang === 'hi' ? 'JSON export fail hua' : 'JSON export failed');
     }
   };
 
   const handleMarkdownZipExport = async () => {
     try {
-      const { downloadMarkdownZip } = await import('../utils/pdfGenerator');
       await downloadMarkdownZip(exportTargets, pdfConfig.fileName);
-    } catch {
+    } catch (err) {
+      console.error('Markdown ZIP export error:', err);
       onNotify(lang === 'hi' ? 'Markdown ZIP export fail hua' : 'Markdown ZIP export failed');
     }
   };
 
-  const handleSinglePdfDownload = async (v: GeneratedVersion, idx: number) => {
+  const handleSinglePdfDownload = (v: GeneratedVersion, idx: number) => {
     try {
-      const { downloadSinglePdf } = await import('../utils/pdfGenerator');
       downloadSinglePdf(v, idx, pdfConfig);
-    } catch {
+      onNotify(
+        lang === 'hi' ? `${v.airline.name} PDF download ho gayi` : `Downloaded ${v.airline.name} PDF`
+      );
+    } catch (err) {
+      console.error('Single PDF error:', err);
       onNotify(lang === 'hi' ? 'PDF download fail hua' : 'PDF download failed');
     }
   };
