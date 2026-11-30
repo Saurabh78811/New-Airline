@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { CheckSquare, ImagePlus, Plus, Search, Square, Trash2, X } from 'lucide-react';
+import { CheckSquare, ImagePlus, ListPlus, Plus, Search, Square, Trash2, Upload, X } from 'lucide-react';
 import {
   AirlineEntry,
   AppLanguage,
@@ -66,9 +66,12 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
   const [singleIata, setSingleIata] = useState('');
   const [singleDomain, setSingleDomain] = useState('');
   const [bulkInput, setBulkInput] = useState('');
-  const [showBulk, setShowBulk] = useState(false);
+  const [addMode, setAddMode] = useState<'single' | 'bulk'>('single');
+  const [bulkCategory, setBulkCategory] = useState<'Airline' | 'OTA' | 'Custom'>('Airline');
+  const [bulkFeedback, setBulkFeedback] = useState('');
   const [filterQuery, setFilterQuery] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const bulkFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [imageError, setImageError] = useState('');
 
@@ -195,33 +198,121 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
     setSingleDomain('');
   };
 
-  const handleAddBulk = () => {
-    const lines = bulkInput
-      .split(/\n+/)
-      .flatMap((line) => (line.includes('|') ? [line] : line.split(',')))
-      .map((s) => s.trim())
-      .filter(Boolean);
+  const parsedBulkPreview = useMemo(() => {
+    if (!bulkInput.trim()) return { entries: [] as AirlineEntry[], duplicateCount: 0 };
+    const existingNames = new Set(airlines.map((a) => a.name.trim().toLowerCase()));
+    const seenInPaste = new Set<string>();
+    const entries: AirlineEntry[] = [];
+    let duplicateCount = 0;
 
-    const parsed: AirlineEntry[] = lines.map((line, idx) => {
-      const parts = line.split('|').map((p) => p.trim());
-      const name = parts[0];
-      const shortName = parts[1] || name.split(/\s+/)[0];
-      const iata = (parts[2] || '').toUpperCase();
-      const domain = parts[3] || `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`;
-      return {
-        id: `bulk-${Date.now()}-${idx}`,
-        name,
+    const extractEntry = (
+      rawName: string,
+      rawShort?: string,
+      rawIata?: string,
+      rawDomain?: string,
+      idx = 0
+    ) => {
+      let cleanName = rawName.trim();
+      let cleanIata = (rawIata || '').trim().toUpperCase();
+      if (!cleanName) return;
+
+      // Skip obvious CSV header lines
+      if (/^(airline|name)$/i.test(cleanName) && /^(iata|code|short|shortname)$/i.test((rawShort || '').trim())) {
+        return;
+      }
+
+      // Support "Emirates (EK)" shorthand when IATA not explicitly provided
+      if (!cleanIata) {
+        const parenMatch = cleanName.match(/^(.+?)\s*\(([A-Za-z0-9]{2,3})\)\s*$/);
+        if (parenMatch) {
+          cleanName = parenMatch[1].trim();
+          cleanIata = parenMatch[2].toUpperCase();
+        }
+      }
+
+      const key = cleanName.toLowerCase();
+      if (existingNames.has(key) || seenInPaste.has(key)) {
+        duplicateCount++;
+        return;
+      }
+      seenInPaste.add(key);
+
+      const shortName = (rawShort || '').trim() || cleanName.split(/\s+/)[0];
+      const domain =
+        (rawDomain || '').trim() || `${cleanName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`;
+
+      entries.push({
+        id: `bulk-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        name: cleanName,
         shortName,
-        iata,
+        iata: cleanIata,
         domain,
-        category: 'Custom',
+        category: bulkCategory,
         selected: true,
-      };
-    });
+      });
+    };
 
-    appendUniqueEntries(parsed);
+    const rawLines = bulkInput.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let idx = 0;
+    for (const line of rawLines) {
+      if (line.includes('|')) {
+        const parts = line.split('|').map((p) => p.trim());
+        extractEntry(parts[0] || '', parts[1], parts[2], parts[3], idx++);
+      } else if (line.includes('\t')) {
+        const parts = line.split('\t').map((p) => p.trim());
+        extractEntry(parts[0] || '', parts[1], parts[2], parts[3], idx++);
+      } else if (line.includes(',')) {
+        const parts = line.split(',').map((p) => p.trim()).filter(Boolean);
+        const looksLikeStructuredRow =
+          parts.length >= 2 &&
+          parts.length <= 4 &&
+          ((parts[2] && /^[A-Za-z0-9]{2,3}$/.test(parts[2])) ||
+            (parts[3] && /\.[a-z]{2,}$/i.test(parts[3])) ||
+            (parts.length === 2 && /^[A-Za-z0-9]{2,3}$/.test(parts[1])));
+        if (looksLikeStructuredRow) {
+          if (parts.length === 2 && /^[A-Za-z0-9]{2,3}$/.test(parts[1])) {
+            extractEntry(parts[0], '', parts[1], '', idx++);
+          } else {
+            extractEntry(parts[0] || '', parts[1], parts[2], parts[3], idx++);
+          }
+        } else {
+          for (const item of parts) {
+            extractEntry(item, '', '', '', idx++);
+          }
+        }
+      } else {
+        extractEntry(line, '', '', '', idx++);
+      }
+    }
+
+    return { entries, duplicateCount };
+  }, [bulkInput, airlines, bulkCategory]);
+
+  const handleAddBulk = () => {
+    if (!parsedBulkPreview.entries.length) return;
+    const addedCount = parsedBulkPreview.entries.length;
+    appendUniqueEntries(parsedBulkPreview.entries);
     setBulkInput('');
-    setShowBulk(false);
+    setBulkFeedback(
+      lang === 'hi'
+        ? `${addedCount} airlines list me add ho gayi!`
+        : `Added ${addedCount} targets to your list!`
+    );
+    setTimeout(() => setBulkFeedback(''), 3000);
+  };
+
+  const handleBulkFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = String(reader.result || '');
+      if (text.trim()) {
+        setBulkInput((prev) => (prev.trim() ? `${prev.trim()}\n${text.trim()}` : text.trim()));
+      }
+    };
+    reader.readAsText(file);
   };
 
   const toggleSelect = (id: string) => {
@@ -292,101 +383,195 @@ export const DirectoryPanel: React.FC<DirectoryPanelProps> = ({
           </div>
         </div>
 
-        {/* Add single target */}
-        <form onSubmit={handleAddSingle} className="mt-4 space-y-2.5">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-            <input
-              type="text"
-              aria-label={lang === 'hi' ? 'Airline ya OTA naam' : 'Airline or OTA Name'}
-              value={singleName}
-              onChange={(e) => setSingleName(e.target.value)}
-              placeholder={lang === 'hi' ? 'Airline ya OTA naam *' : 'Airline or OTA Name *'}
-              className={`${inputCls} sm:col-span-6`}
-            />
-            <input
-              type="text"
-              aria-label="Short brand name"
-              value={singleShort}
-              onChange={(e) => setSingleShort(e.target.value)}
-              placeholder={lang === 'hi' ? 'Short (opt.)' : 'Short (opt.)'}
-              className={`${inputCls} sm:col-span-4`}
-            />
-            <input
-              type="text"
-              aria-label="IATA code"
-              value={singleIata}
-              onChange={(e) => setSingleIata(e.target.value)}
-              placeholder="IATA"
-              maxLength={4}
-              className={`${inputCls} font-mono uppercase sm:col-span-2`}
-            />
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <input
-              type="text"
-              aria-label="Target website domain"
-              value={singleDomain}
-              onChange={(e) => setSingleDomain(e.target.value)}
-              placeholder={lang === 'hi' ? 'Domain optional (e.g. emirates.com)' : 'Domain optional (e.g. emirates.com)'}
-              className={`${inputCls} font-mono text-xs sm:flex-1`}
-            />
-            <button
-              type="submit"
-              disabled={!singleName.trim()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-[#0B2545] transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{addSingleLabel}</span>
-            </button>
-          </div>
-          <div className="flex justify-end">
+        {/* Single vs Bulk Add Mode Switcher */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
-              onClick={() => setShowBulk((v) => !v)}
-              className="text-xs font-medium text-[#0B2545] hover:underline cursor-pointer dark:text-amber-400"
+              onClick={() => setAddMode('single')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                addMode === 'single'
+                  ? 'bg-white text-[#0B2545] shadow-2xs dark:bg-slate-800 dark:text-amber-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
             >
-              {showBulk
-                ? lang === 'hi'
-                  ? 'Bulk paste band karo'
-                  : 'Hide bulk paste'
-                : lang === 'hi'
-                  ? 'Bulk paste kholo (CSV / Newline)'
-                  : 'Open bulk paste (CSV / Newline)'}
+              <Plus className="h-3.5 w-3.5" />
+              <span>{lang === 'hi' ? 'Single Add' : 'Single Add'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddMode('bulk')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                addMode === 'bulk'
+                  ? 'bg-white text-[#0B2545] shadow-2xs dark:bg-slate-800 dark:text-amber-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
+            >
+              <ListPlus className="h-3.5 w-3.5" />
+              <span>{lang === 'hi' ? 'Bulk Add Airlines' : 'Bulk Add Airlines'}</span>
             </button>
           </div>
-        </form>
 
-        {showBulk && (
+          {bulkFeedback && (
+            <span role="status" className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              {bulkFeedback}
+            </span>
+          )}
+        </div>
+
+        {/* Add single target */}
+        {addMode === 'single' ? (
+          <form onSubmit={handleAddSingle} className="mt-3 space-y-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <input
+                type="text"
+                aria-label={lang === 'hi' ? 'Airline ya OTA naam' : 'Airline or OTA Name'}
+                value={singleName}
+                onChange={(e) => setSingleName(e.target.value)}
+                placeholder={lang === 'hi' ? 'Airline ya OTA naam *' : 'Airline or OTA Name *'}
+                className={`${inputCls} sm:col-span-6`}
+              />
+              <input
+                type="text"
+                aria-label="Short brand name"
+                value={singleShort}
+                onChange={(e) => setSingleShort(e.target.value)}
+                placeholder={lang === 'hi' ? 'Short (opt.)' : 'Short (opt.)'}
+                className={`${inputCls} sm:col-span-4`}
+              />
+              <input
+                type="text"
+                aria-label="IATA code"
+                value={singleIata}
+                onChange={(e) => setSingleIata(e.target.value)}
+                placeholder="IATA"
+                maxLength={4}
+                className={`${inputCls} font-mono uppercase sm:col-span-2`}
+              />
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <input
+                type="text"
+                aria-label="Target website domain"
+                value={singleDomain}
+                onChange={(e) => setSingleDomain(e.target.value)}
+                placeholder={lang === 'hi' ? 'Domain optional (e.g. emirates.com)' : 'Domain optional (e.g. emirates.com)'}
+                className={`${inputCls} font-mono text-xs sm:flex-1`}
+              />
+              <button
+                type="submit"
+                disabled={!singleName.trim()}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-[#0B2545] transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{addSingleLabel}</span>
+              </button>
+            </div>
+          </form>
+        ) : (
           <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {lang === 'hi'
-                ? 'Comma, newline ya pipe format (Name | Short | IATA | Domain) paste karo:'
-                : 'Paste comma-separated names, one per line, or Name | Short | IATA | Domain:'}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                {lang === 'hi'
+                  ? 'Ek saath multiple airlines paste karo (har line me ek, comma, ya Name | Short | IATA | Domain):'
+                  : 'Paste multiple airlines (one per line, comma-separated, Name (IATA), or Name | Short | IATA | Domain):'}
+              </p>
+
+              <div className="flex items-center gap-1.5">
+                <input
+                  ref={bulkFileInputRef}
+                  type="file"
+                  accept=".txt,.csv,text/plain,text/csv"
+                  aria-label="Upload CSV or TXT airline list"
+                  onChange={handleBulkFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => bulkFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  <Upload className="h-3 w-3" />
+                  <span>{lang === 'hi' ? 'CSV / TXT' : 'Import File'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBulkInput(
+                      'Emirates | Emirates | EK | emirates.com\nQatar Airways | Qatar | QR | qatarairways.com\nIndiGo | IndiGo | 6E | goindigo.in\nAir India | Air India | AI | airindia.com\nSingapore Airlines | Singapore | SQ | singaporeair.com'
+                    )
+                  }
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-[#0B2545] hover:bg-slate-100 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-amber-400"
+                >
+                  {lang === 'hi' ? 'Example Bharein' : 'Fill Sample'}
+                </button>
+              </div>
+            </div>
+
             <textarea
               aria-label="Bulk paste airlines or OTAs"
               value={bulkInput}
               onChange={(e) => setBulkInput(e.target.value)}
-              rows={4}
-              placeholder={'Emirates | Emirates | EK | emirates.com\nQatar Airways | Qatar | QR | qatarairways.com'}
+              rows={5}
+              placeholder={
+                'Emirates | Emirates | EK | emirates.com\nQatar Airways (QR)\nIndiGo, Air India, SpiceJet'
+              }
               className={`${inputCls} mt-2 resize-y font-mono text-xs`}
             />
-            <div className="mt-2.5 flex gap-2">
-              <button
-                type="button"
-                onClick={handleAddBulk}
-                disabled={!bulkInput.trim()}
-                className="rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-amber-300 disabled:opacity-50 cursor-pointer"
-              >
-                {addBulkLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBulkInput('')}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-              >
-                Clear
-              </button>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  htmlFor="bulk-category-select"
+                  className="text-[11px] font-medium text-slate-600 dark:text-slate-300"
+                >
+                  {lang === 'hi' ? 'Type:' : 'Category:'}
+                </label>
+                <select
+                  id="bulk-category-select"
+                  value={bulkCategory}
+                  onChange={(e) => setBulkCategory(e.target.value as 'Airline' | 'OTA' | 'Custom')}
+                  className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                >
+                  <option value="Airline">Airline</option>
+                  <option value="OTA">OTA</option>
+                  <option value="Custom">Custom</option>
+                </select>
+
+                {bulkInput.trim() && (
+                  <span className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
+                    {parsedBulkPreview.entries.length}{' '}
+                    {lang === 'hi' ? 'nayee ready' : 'ready to add'}
+                    {parsedBulkPreview.duplicateCount > 0
+                      ? ` · ${parsedBulkPreview.duplicateCount} ${lang === 'hi' ? 'duplicate skip' : 'duplicates skipped'}`
+                      : ''}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBulkInput('')}
+                  disabled={!bulkInput}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddBulk}
+                  disabled={!parsedBulkPreview.entries.length}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                >
+                  <ListPlus className="h-3.5 w-3.5" />
+                  <span>
+                    {parsedBulkPreview.entries.length > 0
+                      ? `${addBulkLabel} (${parsedBulkPreview.entries.length})`
+                      : addBulkLabel}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         )}
