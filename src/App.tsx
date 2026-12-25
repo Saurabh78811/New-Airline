@@ -29,6 +29,9 @@ import { Header } from './components/Header';
 import { EditorPanel } from './components/EditorPanel';
 import { DirectoryPanel } from './components/DirectoryPanel';
 import { FormattedPreview } from './components/FormattedPreview';
+import { MaintenancePage } from './components/MaintenancePage';
+
+const MAINTENANCE_MODE: boolean = true;
 
 const TemplatesPanel = lazy(() =>
   import('./components/TemplatesPanel').then((m) => ({ default: m.TemplatesPanel }))
@@ -95,7 +98,57 @@ const DEFAULT_FAQ: FaqConfig = {
   items: [{ id: 'faq-1', question: '', answer: '' }],
 };
 
+function MaintenanceShell() {
+  const [lang, setLang] = useState<AppLanguage>('hi');
+  const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [prefsLoaded, setPrefsLoaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      const prefsRaw = localStorage.getItem(PREFS_STORAGE_KEY);
+      if (prefsRaw) {
+        const prefs = JSON.parse(prefsRaw);
+        if (prefs.lang === 'en' || prefs.lang === 'hi') setLang(prefs.lang);
+        if (typeof prefs.darkMode === 'boolean') setDarkMode(prefs.darkMode);
+      }
+    } catch {
+      // Ignore corrupted localStorage
+    } finally {
+      setPrefsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
+
+  useEffect(() => {
+    if (!prefsLoaded) return;
+    try {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ lang, darkMode }));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [lang, darkMode, prefsLoaded]);
+
+  return (
+    <MaintenancePage
+      lang={lang}
+      darkMode={darkMode}
+      onToggleLang={() => setLang((l) => (l === 'hi' ? 'en' : 'hi'))}
+      onToggleDarkMode={() => setDarkMode((d) => !d)}
+    />
+  );
+}
+
 export default function App() {
+  if (MAINTENANCE_MODE) {
+    return <MaintenanceShell />;
+  }
+  return <WorkspaceApp />;
+}
+
+function WorkspaceApp() {
   const [lang, setLang] = useState<AppLanguage>('hi');
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [activeView, setActiveView] = useState<'workspace' | 'results' | 'templates'>('workspace');
